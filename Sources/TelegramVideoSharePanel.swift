@@ -1,312 +1,238 @@
-import SwiftUI
 import UIKit
+@preconcurrency import AsyncDisplayKit
+import Display
 
-private struct ShareChat: Identifiable, Sendable {
-    let id: String
-    let name: String
-    var portrait: String? = nil
-    var symbol: String? = nil
-    var colors: [Color] = [.blue, .cyan]
+enum VideoShareAction {
+    case system
+    case save
+    case chats([String])
 }
 
-private let shareChats: [ShareChat] = [
-    .init(id: "saved", name: "Saved Messages", symbol: "bookmark.fill", colors: [.init(red: 0.32, green: 0.77, blue: 1), .init(red: 0.13, green: 0.57, blue: 0.95)]),
-    .init(id: "studio", name: "Studio Notes", symbol: "scribble.variable", colors: [.purple, .indigo]),
-    .init(id: "news", name: "Daily Signal", symbol: "paperplane.fill", colors: [.cyan, .blue]),
-    .init(id: "outdoors", name: "Outdoor Club", symbol: "mountain.2.fill", colors: [.mint, .green]),
-    .init(id: "maya", name: "Maya", portrait: "women-44"),
-    .init(id: "tech", name: "Tech Room", symbol: "T", colors: [.cyan, .teal]),
-    .init(id: "design", name: "Design Lab", symbol: "square.stack.3d.up.fill", colors: [.orange, .brown]),
-    .init(id: "art", name: "Art Space", symbol: "paintpalette.fill", colors: [.mint, .blue]),
-    .init(id: "alex", name: "Alex", portrait: "men-32"),
-    .init(id: "coffee", name: "Coffee Chat", symbol: "cup.and.saucer.fill", colors: [.brown, .orange]),
-    .init(id: "nina", name: "Nina", portrait: "women-68"),
-    .init(id: "music", name: "Sound Club", symbol: "waveform", colors: [.pink, .indigo]),
-    .init(id: "science", name: "Science Notes", symbol: "atom", colors: [.gray, .black]),
-    .init(id: "ml", name: "ML Circle", symbol: "network", colors: [.indigo, .black]),
-    .init(id: "travel", name: "Travel Desk", symbol: "globe.europe.africa.fill", colors: [.blue, .cyan]),
-    .init(id: "leo", name: "Leo", portrait: "men-46"),
-    .init(id: "ella", name: "Ella", portrait: "women-65"),
-    .init(id: "sam", name: "Sam", portrait: "men-75"),
-    .init(id: "lena", name: "Lena", portrait: "women-47"),
-    .init(id: "max", name: "Max", portrait: "men-52")
+private struct DemoShareChat {
+    let name: String
+    let symbol: String
+    let color: UIColor
+    var portrait: String? = nil
+}
+
+private let demoShareChats: [DemoShareChat] = [
+    .init(name: "Saved Messages", symbol: "bookmark.fill", color: .systemBlue),
+    .init(name: "Studio Notes", symbol: "scribble.variable", color: .systemPurple),
+    .init(name: "Daily Signal", symbol: "paperplane.fill", color: .systemCyan),
+    .init(name: "Outdoor Club", symbol: "mountain.2.fill", color: .systemGreen),
+    .init(name: "Maya", symbol: "", color: .systemPink, portrait: "women-44"),
+    .init(name: "Tech Room", symbol: "t.square.fill", color: .systemTeal),
+    .init(name: "Design Lab", symbol: "square.stack.3d.up.fill", color: .systemOrange),
+    .init(name: "Art Space", symbol: "paintpalette.fill", color: .systemMint),
+    .init(name: "Alex", symbol: "", color: .systemBlue, portrait: "men-32"),
+    .init(name: "Coffee Chat", symbol: "cup.and.saucer.fill", color: .systemBrown),
+    .init(name: "Nina", symbol: "", color: .systemPink, portrait: "women-68"),
+    .init(name: "Sound Club", symbol: "waveform", color: .systemPink),
+    .init(name: "Science Notes", symbol: "atom", color: .systemGray),
+    .init(name: "ML Circle", symbol: "network", color: .systemIndigo),
+    .init(name: "Travel Desk", symbol: "globe.europe.africa.fill", color: .systemBlue),
+    .init(name: "Leo", symbol: "", color: .systemBlue, portrait: "men-46"),
+    .init(name: "Ella", symbol: "", color: .systemPink, portrait: "women-65"),
+    .init(name: "Sam", symbol: "", color: .systemBlue, portrait: "men-75"),
+    .init(name: "Lena", symbol: "", color: .systemPink, portrait: "women-47"),
+    .init(name: "Max", symbol: "", color: .systemBlue, portrait: "men-52")
 ]
 
 @MainActor
-private enum SharePortraitStore {
-    static let images: [String: UIImage] = {
-        var images: [String: UIImage] = [:]
-        for name in shareChats.compactMap(\.portrait) {
-            guard let url = Bundle.main.url(forResource: name, withExtension: "jpg", subdirectory: "ChatPortraits"),
-                  let image = UIImage(contentsOfFile: url.path) else { continue }
-            images[name] = image.preparingForDisplay() ?? image
-        }
-        return images
-    }()
-}
+final class VideoShareController: UIViewController, UITextFieldDelegate, UIAdaptivePresentationControllerDelegate {
+    private let root = ASDisplayNode()
+    private let scroll = ASDisplayNode(viewBlock: {
+        let scroll = UIScrollView()
+        scroll.showsVerticalScrollIndicator = false
+        scroll.keyboardDismissMode = .interactive
+        return scroll
+    })
+    private let search = ASDisplayNode(viewBlock: {
+        let field = UITextField()
+        field.placeholder = "Search"
+        field.textColor = .white
+        field.tintColor = .systemBlue
+        field.font = .systemFont(ofSize: 17)
+        field.clearButtonMode = .whileEditing
+        field.returnKeyType = .search
+        return field
+    })
+    private let searchBackground = ASDisplayNode(viewBlock: { makeGlassBackground() })
+    private let titleNode = makeTextNode("Share with", size: 17, weight: .semibold)
+    private let subtitle = makeTextNode("Select chats", size: 12, color: UIColor.white.withAlphaComponent(0.62))
+    private let searchIcon = ASImageNode()
+    private let send = ASDisplayNode(viewBlock: { UIButton(type: .system) })
+    private var close: ASDisplayNode!
+    private var system: ASDisplayNode!
+    private var contacts: ASDisplayNode!
+    private var items: [ASDisplayNode] = []
+    private var selected = Set<String>()
+    private var contactList = false
+    private let isFrame: Bool
+    private let onAction: (VideoShareAction?) -> Void
+    var onDismiss: (() -> Void)?
 
-struct TelegramVideoSharePanel: View {
-    enum Media { case frame, video }
-
-    var media: Media = .video
-    var onClose: () -> Void
-    var onSystemShare: () -> Void
-    var onSave: () -> Void
-    var onShare: ([String]) -> Void
-
-    @State private var query = ""
-    @State private var selected: Set<String> = []
-    @State private var showContacts = false
-    @State private var detent: PresentationDetent = .fraction(0.6)
-    @FocusState private var searchFocused: Bool
-    private let panelColor = Color(red: 0.12, green: 0.125, blue: 0.125)
-
-    @MainActor static func preloadPortraits() {
-        _ = SharePortraitStore.images
+    init(isFrame: Bool, onAction: @escaping (VideoShareAction?) -> Void) {
+        self.isFrame = isFrame
+        self.onAction = onAction
+        super.init(nibName: nil, bundle: nil)
     }
 
-    private var filteredChats: [ShareChat] {
-        guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return shareChats }
-        return shareChats.filter { $0.name.localizedCaseInsensitiveContains(query) }
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func loadView() {
+        root.backgroundColor = UIColor(red: 0.12, green: 0.125, blue: 0.125, alpha: 1)
+        view = root.view
+        close = makeGlassButton("xmark", label: "Close") { [weak self] in self?.onAction(nil) }
+        system = makeGlassButton("square.and.arrow.up", label: "Share using iOS") { [weak self] in self?.onAction(.system) }
+        contacts = makeGlassButton("person.crop.rectangle.stack", label: "Select chats") { [weak self] in
+            guard let self else { return }
+            self.view.endEditing(true)
+            self.contactList.toggle()
+            self.rebuildItems()
+        }
+        searchIcon.image = UIImage(systemName: "magnifyingglass")?.withTintColor(.lightGray, renderingMode: .alwaysOriginal)
+        searchIcon.contentMode = .center
+        for node in [titleNode, subtitle, close!, system!, searchBackground, searchIcon, search, contacts!, scroll, send] {
+            root.addSubnode(node)
+        }
+        if let field = search.view as? UITextField {
+            field.delegate = self
+            field.addTarget(self, action: #selector(searchChanged), for: .editingChanged)
+            field.addTarget(self, action: #selector(searchBegan), for: .editingDidBegin)
+            field.addTarget(self, action: #selector(searchEnded), for: .editingDidEnd)
+        }
+        if let button = send.view as? UIButton {
+            button.setTitle(isFrame ? "Send Image" : "Send Video", for: .normal)
+            button.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
+            button.setTitleColor(.white, for: .normal)
+            button.backgroundColor = .systemBlue
+            button.layer.cornerRadius = 24
+            button.addAction(UIAction { [weak self] _ in
+                guard let self, !self.selected.isEmpty else { return }
+                self.onAction(.chats(demoShareChats.filter { self.selected.contains($0.name) }.map(\.name)))
+            }, for: .touchUpInside)
+        }
+        rebuildItems()
     }
 
-    var body: some View {
-        panel
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .presentationDetents([.fraction(0.6), .large], selection: $detent)
-        .presentationDragIndicator(.hidden)
-        .presentationCornerRadius(40)
-        .presentationBackground(panelColor)
-        .onChange(of: searchFocused) { _, focused in
-            withAnimation { detent = focused ? .large : .fraction(0.6) }
-        }
-        .preferredColorScheme(.dark)
-        .sheet(isPresented: $showContacts) {
-            NavigationStack {
-                List(shareChats) { chat in
-                    Button {
-                        toggle(chat)
-                    } label: {
-                        HStack {
-                            ChatShareAvatar(chat: chat, size: 36)
-                            Text(chat.name)
-                            Spacer()
-                            if selected.contains(chat.id) { Image(systemName: "checkmark") }
-                        }
-                    }
-                }
-                .navigationTitle("Select chats")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { showContacts = false }
-                    }
-                }
-            }
-            .presentationDetents([.medium, .large])
-        }
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        presentationController?.delegate = self
     }
 
-    private var panel: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                VStack(spacing: 1) {
-                    Text("Share with")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(.white)
-                    Text("Select chats")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Color(white: 0.62))
-                }
-                HStack {
-                    circleButton("xmark", label: "Close", action: onClose)
-                    Spacer()
-                    circleButton("square.and.arrow.up", label: "Share using iOS", action: onSystemShare)
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
+    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) { onDismiss?() }
 
-            HStack(spacing: 10) {
-                HStack(spacing: 10) {
-                    Image(systemName: "magnifyingglass")
-                        .font(.system(size: 19, weight: .regular))
-                        .foregroundStyle(Color(white: 0.72))
-                    TextField("Search", text: $query)
-                        .font(.system(size: 17))
-                        .focused($searchFocused)
-                        .submitLabel(.search)
-                    if !query.isEmpty {
-                        Button { query = "" } label: {
-                            Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                .padding(.horizontal, 14)
-                .frame(height: 44)
-                .background(.white.opacity(0.025), in: Capsule())
-                .overlay(Capsule().strokeBorder(.white.opacity(0.17), lineWidth: 1))
-
-                circleButton(label: "Select chats", action: {
-                    searchFocused = false
-                    showContacts = true
-                }) {
-                    ShareChatsIcon()
-                        .stroke(.white, style: StrokeStyle(lineWidth: 1.75, lineCap: .round, lineJoin: .round))
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 14)
-            .padding(.bottom, 17)
-
-            ZStack(alignment: .bottom) {
-                ScrollView {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 5), spacing: 10) {
-                        ForEach(filteredChats) { chat in
-                            Button {
-                                toggle(chat)
-                            } label: {
-                                VStack(spacing: 5) {
-                                    ChatShareAvatar(chat: chat, size: 58)
-                                        .overlay(alignment: .bottomTrailing) {
-                                            if selected.contains(chat.id) {
-                                                Image(systemName: "checkmark.circle.fill")
-                                                    .font(.system(size: 19, weight: .semibold))
-                                                    .foregroundStyle(.white, .blue)
-                                                    .background(.white, in: Circle())
-                                            }
-                                        }
-                                    Text(chat.name)
-                                        .font(.system(size: 11, weight: .medium))
-                                        .foregroundStyle(.white)
-                                        .lineLimit(2)
-                                        .multilineTextAlignment(.center)
-                                        .frame(height: 28, alignment: .top)
-                                }
-                                .frame(maxWidth: .infinity)
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(selected.contains(chat.id) ? .isSelected : [])
-                        }
-                    }
-                    .padding(.horizontal, 8)
-                    .padding(.bottom, 82)
-                }
-                .scrollIndicators(.hidden)
-                .scrollDismissesKeyboard(.interactively)
-
-                if !searchFocused {
-                    VStack(spacing: 0) {
-                        LinearGradient(colors: [panelColor.opacity(0), panelColor.opacity(0.96)],
-                                       startPoint: .top, endPoint: .bottom)
-                            .frame(height: 22)
-                        Button {
-                            if selected.isEmpty { onSave() }
-                            else { onShare(shareChats.filter { selected.contains($0.id) }.map(\.name)) }
-                        } label: {
-                            Text(media == .frame ? "Send Image" : "Send Video")
-                                .font(.system(size: 17, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 48)
-                                .background(Color(red: 0.23, green: 0.51, blue: 0.98)
-                                    .opacity(selected.isEmpty ? 0.45 : 1), in: Capsule())
-                                .overlay(Capsule().strokeBorder(.white.opacity(0.2), lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(selected.isEmpty)
-                        .padding(.horizontal, 29)
-                        .padding(.bottom, 29)
-                        .background(panelColor)
-                    }
-                }
-            }
-        }
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let w = view.bounds.width
+        let h = view.bounds.height
+        close.frame = CGRect(x: 16, y: 16, width: 44, height: 44)
+        system.frame = CGRect(x: w - 60, y: 16, width: 44, height: 44)
+        titleNode.frame = CGRect(x: 65, y: 19, width: w - 130, height: 21)
+        subtitle.frame = CGRect(x: 65, y: 40, width: w - 130, height: 16)
+        searchBackground.frame = CGRect(x: 16, y: 74, width: w - 76, height: 44)
+        searchIcon.frame = CGRect(x: 26, y: 74, width: 28, height: 44)
+        search.frame = CGRect(x: 60, y: 74, width: w - 126, height: 44)
+        contacts.frame = CGRect(x: w - 60, y: 74, width: 44, height: 44)
+        let bottom = view.safeAreaInsets.bottom
+        let keyboard = (search.view as? UITextField)?.isFirstResponder == true
+        let buttonHeight: CGFloat = keyboard ? 0 : 48 + 20 + bottom
+        scroll.frame = CGRect(x: 0, y: 134, width: w, height: max(0, h - 134 - buttonHeight))
+        send.frame = CGRect(x: 29, y: h - bottom - 20 - 48, width: w - 58, height: 48)
+        send.isHidden = keyboard
+        layoutItems(width: w)
     }
 
-    private func toggle(_ chat: ShareChat) {
-        if selected.contains(chat.id) { selected.remove(chat.id) }
-        else { selected.insert(chat.id) }
+    private func layoutItems(width: CGFloat) {
+        let columns = contactList ? 1 : 5
+        let itemWidth = (width - 16) / CGFloat(columns)
+        let rowHeight: CGFloat = contactList ? 52 : 98
+        for (index, item) in items.enumerated() {
+            item.frame = CGRect(x: 8 + CGFloat(index % columns) * itemWidth, y: CGFloat(index / columns) * rowHeight, width: itemWidth, height: rowHeight)
+            let avatar = item.subnodes?[0]
+            let name = item.subnodes?[1]
+            let check = item.subnodes?[2]
+            if contactList {
+                avatar?.frame = CGRect(x: 8, y: 8, width: 36, height: 36)
+                name?.frame = CGRect(x: 58, y: 15, width: itemWidth - 100, height: 24)
+                check?.frame = CGRect(x: itemWidth - 36, y: 14, width: 24, height: 24)
+            } else {
+                let diameter = min(58, itemWidth - 4)
+                avatar?.frame = CGRect(x: (itemWidth - diameter) / 2, y: 0, width: diameter, height: diameter)
+                name?.frame = CGRect(x: 1, y: diameter + 4, width: itemWidth - 2, height: 30)
+                check?.frame = CGRect(x: (itemWidth + diameter) / 2 - 18, y: diameter - 18, width: 18, height: 18)
+            }
+        }
+        (scroll.view as? UIScrollView)?.contentSize = CGSize(width: width, height: ceil(CGFloat(items.count) / CGFloat(columns)) * rowHeight)
+    }
+
+    private func rebuildItems() {
+        for item in items { item.removeFromSupernode() }
+        let query = ((search.view as? UITextField)?.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let chats = demoShareChats.filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }
+        items = chats.map { chat in
+            let item = ASDisplayNode(viewBlock: { [weak self] in
+                let control = UIControl()
+                control.isAccessibilityElement = true
+                control.accessibilityLabel = chat.name
+                control.accessibilityTraits = .button
+                control.addAction(UIAction { [weak self] _ in self?.toggle(chat.name) }, for: .touchUpInside)
+                return control
+            })
+            let avatar = ASImageNode()
+            avatar.contentMode = .scaleAspectFill
+            avatar.clipsToBounds = true
+            avatar.cornerRadius = 100
+            avatar.backgroundColor = chat.color
+            if let portrait = chat.portrait, let url = Bundle.main.url(forResource: portrait, withExtension: "jpg", subdirectory: "ChatPortraits") {
+                avatar.image = UIImage(contentsOfFile: url.path)?.preparingForDisplay()
+            } else {
+                avatar.image = UIImage(systemName: chat.symbol)?.withTintColor(.white, renderingMode: .alwaysOriginal)
+                avatar.contentMode = .center
+            }
+            avatar.isUserInteractionEnabled = false
+            let name = makeTextNode(chat.name, size: contactList ? 16 : 11, weight: .medium, alignment: contactList ? .left : .center)
+            name.maximumNumberOfLines = 2
+            name.isUserInteractionEnabled = false
+            let check = ASImageNode()
+            check.image = UIImage(systemName: "checkmark.circle.fill")?.withTintColor(.systemBlue, renderingMode: .alwaysOriginal)
+            check.contentMode = .scaleAspectFit
+            check.isHidden = !selected.contains(chat.name)
+            check.isUserInteractionEnabled = false
+            for node in [avatar, name, check] { item.addSubnode(node) }
+            scroll.addSubnode(item)
+            return item
+        }
+        updateSelection()
+        if isViewLoaded { view.setNeedsLayout() }
+    }
+
+    private func toggle(_ name: String) {
+        if selected.contains(name) { selected.remove(name) } else { selected.insert(name) }
         UISelectionFeedbackGenerator().selectionChanged()
+        rebuildItems()
     }
 
-    private func circleButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
-        circleButton(label: label, action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 21, weight: .regular))
-                .foregroundStyle(.white)
-        }
+    private func updateSelection() {
+        (send.view as? UIButton)?.isEnabled = !selected.isEmpty
+        send.alpha = selected.isEmpty ? 0.45 : 1
     }
 
-    private func circleButton<Icon: View>(
-        label: String, action: @escaping () -> Void, @ViewBuilder icon: () -> Icon
-    ) -> some View {
-        Button(action: action) {
-            icon()
-                .frame(width: 44, height: 44)
-                .background(.white.opacity(0.025), in: Circle())
-                .overlay(Circle().strokeBorder(.white.opacity(0.19), lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
+    @objc private func searchChanged() {
+        rebuildItems()
+        (scroll.view as? UIScrollView)?.setContentOffset(.zero, animated: false)
     }
-}
 
-private struct ShareChatsIcon: Shape {
-    func path(in rect: CGRect) -> Path {
-        // Coordinates follow the supplied 62-pixel circular button reference.
-        let scale = rect.width / 62
-        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-            CGPoint(x: (x - 25.5) * scale, y: (y - 15.5) * scale)
-        }
-        var path = Path()
-        path.addEllipse(in: CGRect(origin: point(48.5, 33), size: CGSize(width: 10 * scale, height: 10 * scale)))
-        path.addEllipse(in: CGRect(origin: point(62.5, 35), size: CGSize(width: 9 * scale, height: 9 * scale)))
-
-        path.move(to: point(45, 50))
-        path.addQuadCurve(to: point(53.5, 47.5), control: point(48, 47.5))
-        path.addQuadCurve(to: point(64.5, 55.5), control: point(62, 47.5))
-        path.addQuadCurve(to: point(62.5, 58), control: point(65, 58))
-        path.addLine(to: point(51.5, 58))
-
-        path.move(to: point(64, 47.5))
-        path.addQuadCurve(to: point(75.5, 55), control: point(73, 47.5))
-        path.addQuadCurve(to: point(74, 56.5), control: point(76.5, 56.5))
-        path.addLine(to: point(67.5, 56.5))
-
-        path.move(to: point(37.5, 58))
-        path.addLine(to: point(48.5, 58))
-        path.move(to: point(43, 52.5))
-        path.addLine(to: point(43, 63.5))
-        return path
+    @objc private func searchBegan() {
+        sheetPresentationController?.selectedDetentIdentifier = .large
+        view.setNeedsLayout()
     }
-}
 
-private struct ChatShareAvatar: View {
-    let chat: ShareChat
-    let size: CGFloat
-
-    var body: some View {
-        ZStack {
-            LinearGradient(colors: chat.colors, startPoint: .top, endPoint: .bottom)
-            if let portrait = chat.portrait,
-               let image = SharePortraitStore.images[portrait] {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-            } else if let symbol = chat.symbol {
-                if symbol == "T" {
-                    Text(symbol).font(.system(size: size * 0.43, weight: .semibold))
-                } else {
-                    Image(systemName: symbol)
-                        .font(.system(size: size * 0.40, weight: .semibold))
-                }
-            }
-        }
-        .foregroundStyle(.white)
-        .frame(width: size, height: size)
-        .clipShape(Circle())
-        .accessibilityHidden(true)
+    @objc private func searchEnded() {
+        sheetPresentationController?.selectedDetentIdentifier = .init("share")
+        view.setNeedsLayout()
     }
+
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool { textField.resignFirstResponder() }
 }

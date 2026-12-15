@@ -1,25 +1,6 @@
 import AVFoundation
 import AVKit
-import SwiftUI
 import UIKit
-
-struct PlayerLayerView: UIViewRepresentable {
-    let player: AVPlayer
-    var onAttach: (PlayerSurfaceView) -> Void
-
-    func makeUIView(context: Context) -> PlayerSurfaceView {
-        let view = PlayerSurfaceView()
-        view.playerLayer.player = player
-        onAttach(view)
-        return view
-    }
-
-    func updateUIView(_ uiView: PlayerSurfaceView, context: Context) {
-        if uiView.playerLayer.player !== player {
-            uiView.playerLayer.player = player
-        }
-    }
-}
 
 final class PlayerSurfaceView: UIView {
     let playerLayer = AVPlayerLayer()

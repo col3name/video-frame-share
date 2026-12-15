@@ -1,13 +1,12 @@
 # Telegram Save Frame Demo
 
-An iOS 26 prototype of Telegram's video player with a **Save Frame to Photos** action. Built with SwiftUI and AVFoundation, the player opens a bundled video and extracts the selected frame as a PNG.
+An iOS 26 prototype of Telegram's video player with a **Save Frame to Photos** action. Built with Telegram's AsyncDisplayKit and Display framework, the player opens a bundled video and extracts the selected frame as a PNG with AVFoundation.
 
 <p>
-  <img src="docs/previews/save-frame-menu.webp" width="360" alt="Save Frame menu">
-  <img src="docs/previews/share-menu.webp" width="360" alt="Share menu">
+  <img src="docs/previews/display-player.webp" width="360" alt="AsyncDisplayKit player in the iPhone simulator">
 </p>
 
-[Watch promo video](Artifacts/promo.mp4)
+[Earlier prototype promo](Artifacts/promo.mp4)
 
 ## What's in it
 
@@ -38,11 +37,13 @@ xcodegen generate
 3. Open **… → Save Frame to Photos** and allow Photos access if prompted.
 4. The frame is saved as a PNG. Playback remains paused.
 
-A recording of the confirmation is in [SavePhotosNotification.mp4](Artifacts/SavePhotosNotification.mp4).
+An earlier recording of the confirmation is in [SavePhotosNotification.mp4](Artifacts/SavePhotosNotification.mp4).
 
 ## Layout
 
-- `Sources/` — App entry point, player UI and model, share panel, frame extraction and Photos writing.
+- `Sources/` — UIKit scene and controllers, display nodes, playback model, share panel, frame extraction and Photos writing.
+- `Packages/Display/` — Vendored Telegram Display and AsyncDisplayKit Swift package.
+- `UITests/` — Simulator UI tests for player controls, saving and sharing.
 - `Resources/` — Bundled video, preview and mock chat portraits.
 - `Artifacts/` — Screenshots and recordings of the prototype.
 - `References/` — Player UI reference.
@@ -51,4 +52,17 @@ A recording of the confirmation is in [SavePhotosNotification.mp4](Artifacts/Sav
 
 ## FeedPrototype integration
 
-The standalone app follows the iOS 26 project conventions of [FeedPrototype](https://github.com/IlyaGrshin/FeedPrototype). See [integration notes](FeedPrototypeIntegration/README.md) for adding the player to that app. The demo has no third-party runtime dependencies or network requests.
+The standalone app uses the Telegram Display package from [FeedPrototype](https://github.com/IlyaGrshin/FeedPrototype). See [integration notes](FeedPrototypeIntegration/README.md) for adding the player to that app. The package is local and the demo makes no network requests.
+
+## Framework and license
+
+The Display package is vendored from [FeedPrototype](https://github.com/IlyaGrshin/FeedPrototype). Its upstream revision and build differences are documented in `Packages/Display/VENDORED` and `Packages/Display/README.md`. The vendored Telegram code is GPL-2.0; see [LICENSE](LICENSE). Display uses some private UIKit APIs, as described in its README. Review distribution requirements before shipping.
+
+## UI tests
+
+Select the `TelegramSaveFrameDemo` scheme and run tests on an iPhone simulator, or run
+
+```sh
+xcodebuild -project TelegramSaveFrameDemo.xcodeproj -scheme TelegramSaveFrameDemo \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -parallel-testing-enabled NO test
+```
