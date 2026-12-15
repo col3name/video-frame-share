@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+
+.openidea
+Artifacts/
+References/
+
+# Xcode user state and build output
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.xcresult
+*.dSYM/
+*.ipa
+
+# Swift Package Manager
+.build/
+.swiftpm/
