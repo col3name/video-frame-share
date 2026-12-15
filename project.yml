@@ -12,6 +12,8 @@ settings:
 packages:
   Display:
     path: Packages/Display
+  RLottieKit:
+    path: Packages/RLottieKit
 targets:
   TelegramSaveFrameDemo:
     type: application
@@ -25,11 +27,18 @@ targets:
       - path: Resources/ChatPortraits
         type: folder
         buildPhase: resources
+      - path: Resources/Animations
+        type: folder
+        buildPhase: resources
+      - path: Resources/TelegramMenuIcons.xcassets
+        buildPhase: resources
     dependencies:
       - package: Display
         product: AsyncDisplayKit
       - package: Display
         product: Display
+      - package: RLottieKit
+        product: RLottieKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.telegramsaveframedemo

@@ -38,6 +38,8 @@ final class VideoPlayerModel: ObservableObject {
     private var isSeeking = false
     private var seekRevision = 0
     private var seekPending = false
+    private var scrubSeekInFlight = false
+    private var resumeAfterScrubbing = false
     private var frameDuration = 1.0 / 30.0
 
     enum ControlsHold: Hashable {
@@ -140,17 +142,44 @@ final class VideoPlayerModel: ObservableObject {
 
     func updateScrubValue(_ value: Double) {
         currentTime = boundedTime(value)
-        if isSeeking { seek(to: currentTime) }
+        if isSeeking { seekDuringScrubbing() }
+    }
+
+    private func seekDuringScrubbing() {
+        guard !scrubSeekInFlight else { return }
+        hasStarted = true
+        let target = currentTime
+        seekRevision += 1
+        let revision = seekRevision
+        seekPending = true
+        scrubSeekInFlight = true
+        let tolerance = CMTime(seconds: 0.08, preferredTimescale: 60000)
+        player.seek(to: CMTime(seconds: target, preferredTimescale: 60000),
+                    toleranceBefore: tolerance, toleranceAfter: tolerance) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.seekRevision == revision else { return }
+                self.scrubSeekInFlight = false
+                self.seekPending = false
+                if self.isSeeking, self.currentTime != target {
+                    self.seekDuringScrubbing()
+                }
+            }
+        }
     }
 
     func setSeeking(_ active: Bool) {
         if active {
+            guard !isSeeking else { return }
+            resumeAfterScrubbing = isPlaying
             setControlsHold(.scrubbing, active: true)
             isSeeking = true
             pause()
         } else {
+            guard isSeeking else { return }
             isSeeking = false
-            seek(to: currentTime)
+            scrubSeekInFlight = false
+            seek(to: currentTime, resumePlayback: resumeAfterScrubbing)
+            resumeAfterScrubbing = false
             setControlsHold(.scrubbing, active: false)
         }
     }
@@ -362,7 +391,7 @@ final class VideoPlayerModel: ObservableObject {
             var outbox = UserDefaults.standard.dictionary(forKey: "demoVideoChatOutbox") as? [String: [String]] ?? [:]
             for chat in chats { outbox[chat, default: []].append(filename) }
             UserDefaults.standard.set(outbox, forKey: "demoVideoChatOutbox")
-            showToast("Message sent", kind: .confirmation)
+            showToast("video moment sending", kind: .photo)
         } catch {
             errorMessage = error.localizedDescription
             isShowingError = true
@@ -371,6 +400,10 @@ final class VideoPlayerModel: ObservableObject {
 
     func confirmSharedFrame(savedToPhotos: Bool) {
         showToast(savedToPhotos ? "Video frame saved to Photos" : "Image shared.", kind: .photo)
+    }
+
+    func confirmSharedVideo(savedToPhotos: Bool) {
+        showToast(savedToPhotos ? "Video saved to Photos." : "Video shared.", kind: savedToPhotos ? .photo : .confirmation)
     }
 
     func shareVideoToDemoChats(_ chats: [String]) {

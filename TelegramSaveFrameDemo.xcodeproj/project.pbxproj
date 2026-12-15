@@ -11,16 +11,20 @@
 		1C58F8481353B20FA0C89D86 /* ChatPortraits in Resources */ = {isa = PBXBuildFile; fileRef = F7541CC3691DA838FC8DDEBA /* ChatPortraits */; };
 		43275EDC2290B30CCD67A26B /* AsyncDisplayKit in Frameworks */ = {isa = PBXBuildFile; productRef = BBD15626FAA9E60E6655F01D /* AsyncDisplayKit */; };
 		66525BDD9E0C96770627FEAC /* PlayerFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1AB1BF7F41BDB19FE9AC588 /* PlayerFlowTests.swift */; };
+		6B4D4BE51737F18013269D41 /* Animations in Resources */ = {isa = PBXBuildFile; fileRef = D0DB4CC578DEDA2482FC18D3 /* Animations */; };
 		73798A487CB2F8C5D533E404 /* VideoPlayerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82506D67DD4729FD7BED7C25 /* VideoPlayerModel.swift */; };
 		76D3AF0F235BBF6CF2825565 /* TelegramVideoSharePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEB6A4E52A5E65E5A396FE1D /* TelegramVideoSharePanel.swift */; };
 		82575665C2B1BD147E3FE33D /* DemoPreview.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9BBB5EC6F839E71E7E00E302 /* DemoPreview.jpg */; };
+		876364D2E5747E096D7B6E87 /* RLottieKit in Frameworks */ = {isa = PBXBuildFile; productRef = 671FCE7E17EB31AC8932CBE4 /* RLottieKit */; };
 		89C1416148568275F7EFA281 /* PhotoLibraryWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9DBC1308873FE585810681A /* PhotoLibraryWriter.swift */; };
 		8B32EB34178DE165F300CB28 /* TelegramVideoPlayerController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD7EB6203E95B210195AA544 /* TelegramVideoPlayerController.swift */; };
 		8CB1E8F49C2982F6A262C39C /* Display in Frameworks */ = {isa = PBXBuildFile; productRef = 73CF7DD074A9D6D12FD7359A /* Display */; };
 		A93101407B9C8BBA9551F375 /* Demo.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 86B852FD8894792C1B324029 /* Demo.mp4 */; };
 		BFAADD3544CE2E88EAFB9068 /* FrameCaptureService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB07BB5259D8F700F089C5C1 /* FrameCaptureService.swift */; };
+		CCCE8BCC6B912EC681D729F7 /* TelegramMenuIcons.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ECA3799D6AF4718FE6366D39 /* TelegramMenuIcons.xcassets */; };
 		D227CBD4746F7C8E6D371090 /* PlayerNodeComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2929695AF065D8EC420A66B0 /* PlayerNodeComponents.swift */; };
 		DBF01157025C233D18E63D1B /* PlayerLayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F34755256DA7BE7A287D037C /* PlayerLayerView.swift */; };
+		FA863BC65E9313784B76C40A /* TelegramTgsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8BA6970E2ACEC1C942C5ACE /* TelegramTgsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -35,17 +39,21 @@
 
 /* Begin PBXFileReference section */
 		2929695AF065D8EC420A66B0 /* PlayerNodeComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerNodeComponents.swift; sourceTree = "<group>"; };
+		5EEF9FF8ED0E1085A1003383 /* RLottieKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = RLottieKit; path = Packages/RLottieKit; sourceTree = SOURCE_ROOT; };
 		82506D67DD4729FD7BED7C25 /* VideoPlayerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPlayerModel.swift; sourceTree = "<group>"; };
 		86B852FD8894792C1B324029 /* Demo.mp4 */ = {isa = PBXFileReference; path = Demo.mp4; sourceTree = "<group>"; };
 		9BBB5EC6F839E71E7E00E302 /* DemoPreview.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = DemoPreview.jpg; sourceTree = "<group>"; };
 		9D416CBBFB2BCABC7A598FBD /* TelegramSaveFrameDemoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelegramSaveFrameDemoApp.swift; sourceTree = "<group>"; };
+		A8BA6970E2ACEC1C942C5ACE /* TelegramTgsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelegramTgsView.swift; sourceTree = "<group>"; };
 		B9DBC1308873FE585810681A /* PhotoLibraryWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLibraryWriter.swift; sourceTree = "<group>"; };
 		BB07BB5259D8F700F089C5C1 /* FrameCaptureService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameCaptureService.swift; sourceTree = "<group>"; };
 		BF0B8567D48D373038FA79B2 /* TelegramSaveFrameDemoUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TelegramSaveFrameDemoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C09C2A605DD07BACAEE5A510 /* Display */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Display; path = Packages/Display; sourceTree = SOURCE_ROOT; };
 		CD7EB6203E95B210195AA544 /* TelegramVideoPlayerController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelegramVideoPlayerController.swift; sourceTree = "<group>"; };
+		D0DB4CC578DEDA2482FC18D3 /* Animations */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Animations; path = Resources/Animations; sourceTree = SOURCE_ROOT; };
 		E1AB1BF7F41BDB19FE9AC588 /* PlayerFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerFlowTests.swift; sourceTree = "<group>"; };
 		E38777D4F666C11C4AD6224E /* TelegramSaveFrameDemo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = TelegramSaveFrameDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		ECA3799D6AF4718FE6366D39 /* TelegramMenuIcons.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = TelegramMenuIcons.xcassets; sourceTree = "<group>"; };
 		EEB6A4E52A5E65E5A396FE1D /* TelegramVideoSharePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelegramVideoSharePanel.swift; sourceTree = "<group>"; };
 		F34755256DA7BE7A287D037C /* PlayerLayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerLayerView.swift; sourceTree = "<group>"; };
 		F7541CC3691DA838FC8DDEBA /* ChatPortraits */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ChatPortraits; path = Resources/ChatPortraits; sourceTree = SOURCE_ROOT; };
@@ -58,6 +66,7 @@
 			files = (
 				43275EDC2290B30CCD67A26B /* AsyncDisplayKit in Frameworks */,
 				8CB1E8F49C2982F6A262C39C /* Display in Frameworks */,
+				876364D2E5747E096D7B6E87 /* RLottieKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -76,9 +85,11 @@
 		81B09EE88211B65F3E8F3C50 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				D0DB4CC578DEDA2482FC18D3 /* Animations */,
 				F7541CC3691DA838FC8DDEBA /* ChatPortraits */,
 				86B852FD8894792C1B324029 /* Demo.mp4 */,
 				9BBB5EC6F839E71E7E00E302 /* DemoPreview.jpg */,
+				ECA3799D6AF4718FE6366D39 /* TelegramMenuIcons.xcassets */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -87,6 +98,7 @@
 			isa = PBXGroup;
 			children = (
 				C09C2A605DD07BACAEE5A510 /* Display */,
+				5EEF9FF8ED0E1085A1003383 /* RLottieKit */,
 			);
 			path = Packages;
 			sourceTree = "<group>";
@@ -99,6 +111,7 @@
 				F34755256DA7BE7A287D037C /* PlayerLayerView.swift */,
 				2929695AF065D8EC420A66B0 /* PlayerNodeComponents.swift */,
 				9D416CBBFB2BCABC7A598FBD /* TelegramSaveFrameDemoApp.swift */,
+				A8BA6970E2ACEC1C942C5ACE /* TelegramTgsView.swift */,
 				CD7EB6203E95B210195AA544 /* TelegramVideoPlayerController.swift */,
 				EEB6A4E52A5E65E5A396FE1D /* TelegramVideoSharePanel.swift */,
 				82506D67DD4729FD7BED7C25 /* VideoPlayerModel.swift */,
@@ -144,6 +157,7 @@
 			packageProductDependencies = (
 				BBD15626FAA9E60E6655F01D /* AsyncDisplayKit */,
 				73CF7DD074A9D6D12FD7359A /* Display */,
+				671FCE7E17EB31AC8932CBE4 /* RLottieKit */,
 			);
 			productName = TelegramSaveFrameDemo;
 			productReference = E38777D4F666C11C4AD6224E /* TelegramSaveFrameDemo.app */;
@@ -196,6 +210,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				793DB9258B0710B786048218 /* XCLocalSwiftPackageReference "Packages/Display" */,
+				7A93CC7F7B75078243A0A448 /* XCLocalSwiftPackageReference "Packages/RLottieKit" */,
 			);
 			preferredProjectObjectVersion = 54;
 			projectDirPath = "";
@@ -212,9 +227,11 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6B4D4BE51737F18013269D41 /* Animations in Resources */,
 				1C58F8481353B20FA0C89D86 /* ChatPortraits in Resources */,
 				A93101407B9C8BBA9551F375 /* Demo.mp4 in Resources */,
 				82575665C2B1BD147E3FE33D /* DemoPreview.jpg in Resources */,
+				CCCE8BCC6B912EC681D729F7 /* TelegramMenuIcons.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -230,6 +247,7 @@
 				DBF01157025C233D18E63D1B /* PlayerLayerView.swift in Sources */,
 				D227CBD4746F7C8E6D371090 /* PlayerNodeComponents.swift in Sources */,
 				147CB32094FA7CD854256C24 /* TelegramSaveFrameDemoApp.swift in Sources */,
+				FA863BC65E9313784B76C40A /* TelegramTgsView.swift in Sources */,
 				8B32EB34178DE165F300CB28 /* TelegramVideoPlayerController.swift in Sources */,
 				76D3AF0F235BBF6CF2825565 /* TelegramVideoSharePanel.swift in Sources */,
 				73798A487CB2F8C5D533E404 /* VideoPlayerModel.swift in Sources */,
@@ -491,9 +509,17 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/Display;
 		};
+		7A93CC7F7B75078243A0A448 /* XCLocalSwiftPackageReference "Packages/RLottieKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/RLottieKit;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		671FCE7E17EB31AC8932CBE4 /* RLottieKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RLottieKit;
+		};
 		73CF7DD074A9D6D12FD7359A /* Display */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = Display;

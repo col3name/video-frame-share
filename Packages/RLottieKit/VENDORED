@@ -1,0 +1,12 @@
+Source: https://github.com/TelegramMessenger/Telegram-iOS
+Revision: 15474360f2 (local upstream checkout)
+Path: Telegram/WatchApp/Packages/RLottieKit
+
+Vendored the package sources for iOS playback of Telegram TGS files.
+Package.swift adds iOS support and omits the upstream test target.
+The rlottie licenses are in Sources/RLottieCore/rlottie/COPYING
+and COPYING.MIT.
+
+Animation assets in Resources/Animations come from
+Telegram/Telegram-iOS/Resources/{Photos,ShareDone,ShareProgress}.tgs
+at the same revision.

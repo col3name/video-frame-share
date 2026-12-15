@@ -35,47 +35,74 @@ final class DemoSceneDelegate: UIResponder, UIWindowSceneDelegate {
 }
 
 @MainActor
-final class DemoChatController: UIViewController {
-    private let node = ASDisplayNode()
+private final class DemoChatPreviewNode: ASControlNode {
+    private let image = ASImageNode()
+    private lazy var play = GlassButtonNode(symbol: "play.fill", label: "Open video", size: 24, style: .clear)
+    var onOpen: (() -> Void)?
 
-    override func loadView() {
-        node.backgroundColor = .black
-        view = node.view
-        let title = makeTextNode("Дудь", size: 17, weight: .semibold)
-        let preview = ASDisplayNode()
-        preview.setViewBlock {
-            let button = GlassControl(symbol: "play.fill", symbolSize: 24, style: .clear)
-            button.accessibilityLabel = "Open video"
-            button.addAction(UIAction { [weak self] _ in
-                self?.navigationController?.pushViewController(TelegramVideoPlayerController(), animated: true)
-            }, for: .touchUpInside)
-            return button
-        }
-        let image = ASImageNode()
-        image.image = UIImage(named: "DemoPreview.jpg")
-        if image.image == nil, let url = Bundle.main.url(forResource: "DemoPreview", withExtension: "jpg") {
+    init(previewConfiguration: Void) {
+        super.init()
+        if let url = Bundle.main.url(forResource: "DemoPreview", withExtension: "jpg") {
             image.image = UIImage(contentsOfFile: url.path)
         }
         image.contentMode = .scaleAspectFill
         image.clipsToBounds = true
         image.cornerRadius = 16
-        node.addSubnode(title)
-        node.addSubnode(image)
-        node.addSubnode(preview)
-        chatTitle = title
-        previewNode = image
-        playNode = preview
+        image.isUserInteractionEnabled = false
+        play.isUserInteractionEnabled = false
+        play.isAccessibilityElement = false
+        addSubnode(image)
+        addSubnode(play)
+        isAccessibilityElement = true
+        accessibilityLabel = "Open video"
+        accessibilityTraits = .button
+        addTarget(self, action: #selector(pressed), forControlEvents: .touchUpInside)
     }
 
-    private var chatTitle: PlayerTextNode?
-    private var previewNode: ASImageNode?
-    private var playNode: ASDisplayNode?
+    override func layout() {
+        super.layout()
+        MainActor.assumeIsolated {
+            image.frame = bounds
+            play.frame = CGRect(x: (bounds.width - 52) / 2, y: (bounds.height - 52) / 2, width: 52, height: 52)
+        }
+    }
+
+    @objc private func pressed() { onOpen?() }
+}
+
+@MainActor
+final class DemoChatNode: ASDisplayNode {
+    private lazy var title = makeTextNode("Telegram", size: 17, weight: .semibold)
+    private let preview = DemoChatPreviewNode(previewConfiguration: ())
+    var onOpenVideo: (() -> Void)?
+
+    init(chatConfiguration: Void) {
+        super.init()
+        backgroundColor = .black
+        preview.onOpen = { [weak self] in self?.onOpenVideo?() }
+        addSubnode(title)
+        addSubnode(preview)
+    }
+
+    func updateContainerLayout(size: CGSize, safeTop: CGFloat) {
+        title.frame = CGRect(x: 16, y: safeTop + 12, width: size.width - 32, height: 24)
+        preview.frame = CGRect(x: 16, y: safeTop + 76, width: 200, height: 300)
+    }
+}
+
+@MainActor
+final class DemoChatController: UIViewController {
+    private let node = DemoChatNode(chatConfiguration: ())
+
+    override func loadView() {
+        view = node.view
+        node.onOpenVideo = { [weak self] in
+            self?.navigationController?.pushViewController(TelegramVideoPlayerController(), animated: true)
+        }
+    }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        let top = view.safeAreaInsets.top
-        chatTitle?.frame = CGRect(x: 16, y: top + 12, width: view.bounds.width - 32, height: 24)
-        previewNode?.frame = CGRect(x: 16, y: top + 76, width: 200, height: 300)
-        playNode?.frame = CGRect(x: 90, y: top + 200, width: 52, height: 52)
+        node.updateContainerLayout(size: view.bounds.size, safeTop: view.safeAreaInsets.top)
     }
 }
